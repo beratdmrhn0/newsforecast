@@ -15,14 +15,6 @@ const News = () => {
 
   useEffect(() => {
     loadNews();
-    
-    // 2 saniyede bir otomatik yenileme
-    const interval = setInterval(() => {
-      loadNews();
-    }, 2000);
-
-    // Cleanup function
-    return () => clearInterval(interval);
   }, []);
 
   const loadNews = async () => {
@@ -134,11 +126,10 @@ const News = () => {
             <div className="flex items-center text-sm text-gray-500">
               <ClockIcon className="w-4 h-4 mr-1" />
               Son güncelleme: {lastUpdated.toLocaleTimeString('tr-TR')}
-              <span className="ml-2 inline-block w-2 h-2 bg-blue-500 rounded-full animate-pulse"></span>
             </div>
           </div>
           <p className="text-gray-600">
-            Cryptocurrency dünyasından en son haberler ve gelişmeler. 2 saniyede bir otomatik güncellenir.
+            Cryptocurrency dünyasından en son haberler ve gelişmeler.
           </p>
         </div>
 
