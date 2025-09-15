@@ -7,7 +7,7 @@ import {
   ArrowTrendingDownIcon
 } from '@heroicons/react/24/outline';
 
-import { cryptoAPI, apiUtils } from '../services/api';
+import { cryptoAPI, newsAPI, apiUtils } from '../services/api';
 import binanceAPI from '../services/binanceAPI';
 import LoadingSpinner from '../components/LoadingSpinner';
 
@@ -18,13 +18,17 @@ const Home = () => {
   const [searchResults, setSearchResults] = useState([]);
   const [isSearching, setIsSearching] = useState(false);
   const [lastUpdated, setLastUpdated] = useState(new Date());
+  const [news, setNews] = useState([]);
+  const [newsLoading, setNewsLoading] = useState(true);
 
   useEffect(() => {
     loadCryptos();
+    loadNews();
     
     // 2 saniyede bir otomatik yenileme
     const interval = setInterval(() => {
       loadCryptos();
+      loadNews();
     }, 2000);
 
     // Cleanup function
@@ -50,6 +54,60 @@ const Home = () => {
       toast.error('Crypto verileri yüklenemedi');
     } finally {
       setLoading(false);
+    }
+  };
+
+  const loadNews = async () => {
+    try {
+      setNewsLoading(true);
+      // Genel crypto haberlerini al
+      const response = await newsAPI.getGeneralNews(10);
+      if (response.success && response.data.articles) {
+        setNews(response.data.articles);
+      } else {
+        // API key yoksa mock data kullan
+        setNews([
+          {
+            title: "Bitcoin Reaches New All-Time High as Institutional Adoption Grows",
+            description: "Bitcoin continues its upward trajectory as more institutional investors enter the crypto market, driving prices to unprecedented levels.",
+            url: "#",
+            source: { name: "Crypto News" },
+            publishedAt: new Date().toISOString(),
+            urlToImage: "https://images.unsplash.com/photo-1639762681485-074b7f938ba0?w=400"
+          },
+          {
+            title: "Ethereum 2.0 Upgrade Shows Promising Results in Energy Efficiency",
+            description: "The recent Ethereum upgrade demonstrates significant improvements in network efficiency and reduced environmental impact.",
+            url: "#",
+            source: { name: "Blockchain Today" },
+            publishedAt: new Date(Date.now() - 3600000).toISOString(),
+            urlToImage: "https://images.unsplash.com/photo-1621761191319-c6fb62004040?w=400"
+          },
+          {
+            title: "Major Banks Begin Offering Cryptocurrency Services to Clients",
+            description: "Traditional financial institutions are increasingly embracing digital currencies, offering crypto trading and custody services.",
+            url: "#",
+            source: { name: "Financial Times" },
+            publishedAt: new Date(Date.now() - 7200000).toISOString(),
+            urlToImage: "https://images.unsplash.com/photo-1559526324-4b87b5e36e44?w=400"
+          }
+        ]);
+      }
+    } catch (error) {
+      console.error('Haberler yüklenirken hata:', error);
+      // Hata durumunda da mock data göster
+      setNews([
+        {
+          title: "Crypto Market Shows Strong Performance This Week",
+          description: "Digital assets continue to gain momentum as market sentiment remains positive across major cryptocurrencies.",
+          url: "#",
+          source: { name: "Demo News" },
+          publishedAt: new Date().toISOString(),
+          urlToImage: "https://images.unsplash.com/photo-1640340434855-6084b1f4901c?w=400"
+        }
+      ]);
+    } finally {
+      setNewsLoading(false);
     }
   };
 
@@ -205,6 +263,61 @@ const Home = () => {
                   </div>
                 </Link>
               ))}
+            </div>
+          )}
+        </div>
+
+        {/* Güncel Haberler Bölümü */}
+        <div className="mt-8">
+          <div className="flex justify-between items-center mb-4">
+            <h2 className="text-xl font-semibold text-gray-900">Güncel Crypto Haberleri</h2>
+            <div className="text-sm text-gray-500">
+              Son güncelleme: {lastUpdated.toLocaleTimeString('tr-TR')}
+              <span className="ml-2 inline-block w-2 h-2 bg-blue-500 rounded-full animate-pulse"></span>
+            </div>
+          </div>
+          
+          {newsLoading ? (
+            <div className="text-center py-8">
+              <LoadingSpinner size="lg" />
+            </div>
+          ) : news.length > 0 ? (
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              {news.map((article, index) => (
+                <div key={index} className="bg-gray-50 hover:bg-gray-100 rounded-lg p-4 transition-colors">
+                  <a 
+                    href={article.url} 
+                    target="_blank" 
+                    rel="noopener noreferrer"
+                    className="block"
+                  >
+                    {article.urlToImage && (
+                      <img 
+                        src={article.urlToImage} 
+                        alt={article.title}
+                        className="w-full h-32 object-cover rounded-md mb-3"
+                        onError={(e) => {
+                          e.target.style.display = 'none';
+                        }}
+                      />
+                    )}
+                    <h3 className="font-semibold text-gray-900 mb-2 line-clamp-2">
+                      {article.title}
+                    </h3>
+                    <p className="text-sm text-gray-600 mb-2 line-clamp-3">
+                      {article.description}
+                    </p>
+                    <div className="flex justify-between items-center text-xs text-gray-500">
+                      <span>{article.source?.name || 'Bilinmeyen Kaynak'}</span>
+                      <span>{new Date(article.publishedAt).toLocaleDateString('tr-TR')}</span>
+                    </div>
+                  </a>
+                </div>
+              ))}
+            </div>
+          ) : (
+            <div className="text-center py-8 text-gray-500">
+              Henüz haber bulunamadı
             </div>
           )}
         </div>
