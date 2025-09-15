@@ -6,6 +6,7 @@ const Navbar = () => {
 
   const navigation = [
     { name: 'Ana Sayfa', href: '/' },
+    { name: 'Haberler', href: '/news' },
     { name: 'Hakkında', href: '/about' },
   ];
 

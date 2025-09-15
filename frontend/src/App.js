@@ -9,6 +9,7 @@ import Footer from './components/Footer';
 // Pages
 import Home from './pages/Home';
 import CryptoDetails from './pages/CryptoDetails';
+import News from './pages/News';
 import About from './pages/About';
 
 function App() {
@@ -35,6 +36,7 @@ function App() {
           <Routes>
             <Route path="/" element={<Home />} />
             <Route path="/crypto/:cryptoId" element={<CryptoDetails />} />
+            <Route path="/news" element={<News />} />
             <Route path="/about" element={<About />} />
             {/* 404 sayfası */}
             <Route path="*" element={<NotFound />} />
